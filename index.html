@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BOOKLY - Librairie en ligne</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#faf9f5;color:#202c24}
+header{background:#fff;padding:20px 7%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;box-shadow:0 2px 12px #0000000c}
+.logo{font-size:27px;font-weight:900;color:#24543d}
+.logo span{color:#d49b55}
+nav{display:flex;gap:25px}
+nav a{text-decoration:none;color:#333;font-size:14px}
+.cart{background:#24543d;color:white;padding:12px 20px;border-radius:25px;cursor:pointer;border:0}
+.hero{padding:75px 8%;display:flex;align-items:center;justify-content:space-between;gap:40px;background:#f0eee5}
+.hero-text{max-width:550px}
+.hero h1{font-size:48px;line-height:1.2;margin-bottom:20px}
+.hero h1 span{color:#b27a3f}
+.hero p{color:#777;line-height:1.8;margin-bottom:25px}
+.btn{display:inline-block;background:#24543d;color:white;padding:15px 25px;border-radius:6px;text-decoration:none;border:0;cursor:pointer}
+.hero img{width:40%;max-height:350px;object-fit:cover;border-radius:12px}
+section{padding:65px 7%}
+.heading{text-align:center;margin-bottom:35px}
+.heading h2{font-size:32px;margin-bottom:10px}
+.heading p{color:#888}
+.categories{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:35px}
+.cat{padding:11px 19px;border:1px solid #ddd;border-radius:25px;cursor:pointer;background:white}
+.cat.active,.cat:hover{background:#24543d;color:white}
+.search{display:block;width:100%;max-width:450px;margin:0 auto 30px;padding:14px;border:1px solid #ddd;border-radius:8px;font-size:15px}
+.products{display:grid;grid-template-columns:repeat(4,1fr);gap:25px}
+.card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 4px 20px #0000000a;transition:.3s}
+.card:hover{transform:translateY(-7px);box-shadow:0 10px 25px #00000018}
+.card img{width:100%;height:240px;object-fit:cover;background:#eee;cursor:zoom-in}
+.info{padding:17px}
+.info small{color:#b27a3f}
+.info h3{margin:10px 0;font-size:18px}
+.info p{color:#888;font-size:13px;margin-bottom:12px}
+.price{font-weight:bold;color:#24543d;font-size:19px}
+.add{width:100%;padding:12px;margin-top:13px;background:#24543d;color:white;border:0;border-radius:5px;cursor:pointer}
+.add:hover{background:#193c2b}
+.heart{float:right;border:0;background:none;font-size:22px;cursor:pointer}
+.banner{background:#24543d;color:white;text-align:center;padding:55px 20px}
+.banner h2{font-size:30px;margin-bottom:15px}
+footer{background:#17251c;color:white;text-align:center;padding:30px}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:30;justify-content:center;align-items:center;padding:15px}
+.modal-content{background:white;padding:25px;border-radius:12px;width:100%;max-width:500px;max-height:85vh;overflow:auto}
+.close{float:right;cursor:pointer;font-size:25px}
+.cart-item{display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid #eee}
+.cart-item button{border:0;background:#f5e5e5;padding:5px 9px;cursor:pointer}
+#zoomImg{max-width:90vw;max-height:80vh;object-fit:contain}
+@media(max-width:900px){.products{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:36px}}
+@media(max-width:600px){
+header{padding:15px 4%}nav{display:none}
+.hero{padding:45px 6%;flex-direction:column}
+.hero img{width:100%;max-height:230px}
+.hero h1{font-size:34px}
+section{padding:45px 5%}
+.products{gap:12px}
+.card img{height:175px}
+.info{padding:11px}
+.info h3{font-size:15px}
+.price{font-size:16px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">BOOK<span>LY</span>.</div>
+<nav>
+<a href="#">Accueil</a>
+<a href="#books">Livres</a>
+<a href="#about">À propos</a>
+</nav>
+<button class="cart" onclick="openCart()">🛒 Panier (<span id="count">0</span>)</button>
+</header>
+
+<div class="hero">
+<div class="hero-text">
+<h1>Découvrez votre prochain <span>livre préféré.</span></h1>
+<p>Explorez notre collection de livres et trouvez l'inspiration à chaque page. Les meilleures lectures au meilleur prix.</p>
+<a href="#books" class="btn">Explorer les livres →</a>
+</div>
+<img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=900" alt="Librairie">
+</div>
+
+<section id="books">
+<div class="heading">
+<h2>Notre collection</h2>
+<p>Des livres pour apprendre, découvrir et rêver.</p>
+</div>
+
+<input class="search" id="search" placeholder="🔍 Rechercher un livre..." oninput="render()">
+
+<div class="categories">
+<button class="cat active" onclick="filter('Tous',this)">Tous</button>
+<button class="cat" onclick="filter('Roman',this)">Romans</button>
+<button class="cat" onclick="filter('Business',this)">Business</button>
+<button class="cat" onclick="filter('Développement',this)">Développement personnel</button>
+<button class="cat" onclick="filter('Études',this)">Études</button>
+</div>
+
+<div class="products" id="products"></div>
+</section>
+
+<div class="banner" id="about">
+<h2>La lecture ouvre de nouvelles portes.</h2>
+<p>Choisissez votre prochaine aventure avec BOOKLY.</p>
+</div>
+
+<footer>
+<h2>BOOKLY.</h2>
+<p style="margin-top:12px">Votre librairie, votre univers.</p>
+<p style="margin-top:15px;color:#aaa">© 2026 BOOKLY - Tous droits réservés</p>
+</footer>
+
+<div class="modal" id="cartModal">
+<div class="modal-content">
+<span class="close" onclick="closeCart()">×</span>
+<h2>🛒 Mon panier</h2>
+<div id="cartItems"></div>
+<h3 style="margin:20px 0">Total : <span id="total">0</span> DH</h3>
+<button class="btn" onclick="order()">Commander sur WhatsApp</button>
+</div>
+</div>
+
+<div class="modal" id="zoomModal" onclick="this.style.display='none'">
+<img id="zoomImg" alt="Couverture du livre">
+</div>
+
+<script>
+const books=[
+{id:1,name:"L'Alchimiste",author:"Paulo Coelho",price:85,cat:"Roman",img:"https://covers.openlibrary.org/b/isbn/9780061122415-L.jpg"},
+{id:2,name:"Atomic Habits",author:"James Clear",price:120,cat:"Développement",img:"https://covers.openlibrary.org/b/isbn/9780735211292-L.jpg"},
+{id:3,name:"Père riche, père pauvre",author:"Robert Kiyosaki",price:110,cat:"Business",img:"https://covers.openlibrary.org/b/isbn/9781612680194-L.jpg"},
+{id:4,name:"Le Petit Prince",author:"Antoine de Saint-Exupéry",price:65,cat:"Roman",img:"https://covers.openlibrary.org/b/isbn/9782070612758-L.jpg"},
+{id:5,name:"Deep Work",author:"Cal Newport",price:105,cat:"Développement",img:"https://covers.openlibrary.org/b/isbn/9781455586691-L.jpg"},
+{id:6,name:"The Psychology of Money",author:"Morgan Housel",price:115,cat:"Business",img:"https://covers.openlibrary.org/b/isbn/9780857197689-L.jpg"},
+{id:7,name:"1984",author:"George Orwell",price:75,cat:"Roman",img:"https://covers.openlibrary.org/b/isbn/9780451524935-L.jpg"},
+{id:8,name:"Guide d'études",author:"Collection académique",price:90,cat:"Études",img:"https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=500"}
+];
+
+let cart=[];
+let category="Tous";
+
+function render(){
+const query=document.getElementById("search").value.toLowerCase();
+const filtered=books.filter(b=>(category==="Tous"||b.cat===category)&&(b.name.toLowerCase().includes(query)||b.author.toLowerCase().includes(query)));
+document.getElementById("products").innerHTML=filtered.map(b=>`
+<div class="card">
+<img src="${b.img}" alt="${b.name}" onclick="zoom('${b.img}')" onerror="this.src='https://placehold.co/400x500/f0eee5/24543d?text=BOOK'">
+<div class="info">
+<small>${b.cat}</small>
+<button class="heart" onclick="this.innerText=this.innerText==='♡'?'♥':'♡'">♡</button>
+<h3>${b.name}</h3>
+<p>${b.author}</p>
+<div class="price">${b.price} DH</div>
+<button class="add" onclick="add(${b.id})">Ajouter au panier +</button>
+</div>
+</div>`).join("");
+}
+
+function filter(cat,btn){
+category=cat;
+document.querySelectorAll(".cat").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+render();
+}
+
+function add(id){
+const item=cart.find(x=>x.id===id);
+if(item)item.qty++;
+else cart.push({id,qty:1});
+update();
+}
+
+function update(){
+document.getElementById("count").innerText=cart.reduce((s,x)=>s+x.qty,0);
+}
+
+function openCart(){
+document.getElementById("cartModal").style.display="flex";
+showCart();
+}
+function closeCart(){
+document.getElementById("cartModal").style.display="none";
+}
+
+function showCart(){
+const container=document.getElementById("cartItems");
+let total=0;
+container.innerHTML=cart.map(item=>{
+const b=books.find(x=>x.id===item.id);
+total+=b.price*item.qty;
+return `<div class="cart-item">
+<div>${b.name}<br>${b.price} DH × ${item.qty}</div>
+<div>
+<button onclick="changeQty(${b.id},-1)">−</button>
+<button onclick="changeQty(${b.id},1)">+</button>
+</div></div>`;
+}).join("");
+document.getElementById("total").innerText=total;
+}
+
+function changeQty(id,n){
+const item=cart.find(x=>x.id===id);
+if(item){item.qty+=n;if(item.qty<=0)cart=cart.filter(x=>x.id!==id)}
+update();showCart();
+}
+
+function order(){
+if(cart.length===0){alert("Votre panier est vide !");return;}
+let message="Bonjour, je souhaite commander :%0A";
+let total=0;
+cart.forEach(item=>{
+const b=books.find(x=>x.id===item.id);
+message+=`- ${b.name} x ${item.qty} = ${b.price*item.qty} DH%0A`;
+total+=b.price*item.qty;
+});
+message+=`Total : ${total} DH`;
+const phone="212600000000";
+window.open("https://wa.me/"+phone+"?text="+message,"_blank");
+}
+
+function zoom(img){
+document.getElementById("zoomImg").src=img;
+document.getElementById("zoomModal").style.display="flex";
+}
+
+render();
+</script>
+</body>
+</html>
